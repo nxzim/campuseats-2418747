@@ -5,6 +5,16 @@ function MenuItemCard({ item }) {
 
   return (
     <article className="card menu-card">
+
+      {item.photoUrl && (
+       <img
+        src={item.photoUrl}
+        alt={item.name}
+        className="menu-photo"
+        onError={(e) => { e.currentTarget.style.display = 'none' }}
+          />
+        )}
+
       <div className="thumb" aria-hidden="true">{item.name.charAt(0)}</div>
       <p className="tag">{item.category}</p>
       <h3>{item.name}</h3>
