@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
     setUser({ ...credential.user, displayName: name }) // show the name at once
   }
  
-  function login(auth, email, password) {
+  function login( email, password) {
     // TODO 1: return signInWithEmailAndPassword(...)
     // Hint: it takes auth, email, password (same order as Part A).
 
