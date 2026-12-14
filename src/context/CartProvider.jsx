@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth.js'
 function InnerCartProvider({ storageSuffix, children }) {
   const [cart, setCart] = useLocalStorage(`ce-cart-${storageSuffix}`, [])
 
-  function addToCart(item) {
+  const addToCart = useCallback((item) => {
     setCart((prev) => {
       const found = prev.find((line) => line.item.id === item.id)
       if (found) {
@@ -16,9 +16,9 @@ function InnerCartProvider({ storageSuffix, children }) {
       }
       return [...prev, { item, qty: 1, note: '' }]
     })
-  }
+  }, [setCart])
 
-  function changeQty(itemId, delta) {
+  const changeQty = useCallback((itemId, delta) => {
     setCart((prev) =>
       prev
         .map((line) =>
@@ -26,43 +26,40 @@ function InnerCartProvider({ storageSuffix, children }) {
         )
         .filter((line) => line.qty > 0)
     )
-  }
+  }, [setCart])
 
-  function updateNote(itemId, note) {
+  const updateNote = useCallback((itemId, note) => {
     setCart((prev) =>
       prev.map((line) =>
         line.item.id === itemId ? { ...line, note } : line
       )
     )
-  }
+    }, [setCart])
+  
 
-  function removeFromCart(itemId) {
+  const removeFromCart = useCallback((itemId) => {
     setCart((prev) => prev.filter((line) => line.item.id !== itemId))
-  }
+  }, [setCart])
 
-  function clearCart() {
+  const clearCart = useCallback(() => {
     setCart([])
-  }
+  }, [setCart])
 
-  const count = useMemo(
-    () => cart.reduce((sum, line) => sum + line.qty, 0),
-    [cart]
-  )
-  const total = useMemo(
-    () => cart.reduce((sum, line) => sum + line.item.price * line.qty, 0),
-    [cart]
-  )
 
-  const value = {
-    cart,
-    count,
-    total,
-    addToCart,
-    changeQty,
-    updateNote,
-    removeFromCart,
-    clearCart,
-  }
+  const value = useMemo(() => {
+    const count = cart.reduce((sum, line) => sum + line.qty, 0)
+    const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+    return {
+      cart,
+      count,
+      total,
+      addToCart,
+      changeQty,
+      updateNote,
+      removeFromCart,
+      clearCart,
+    }
+  }, [cart, addToCart, changeQty, updateNote, removeFromCart, clearCart])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
