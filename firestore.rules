@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // 1. User profiles
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.role == 'student';
+      allow update: if isAdmin() || (
+        signedIn() && request.auth.uid == uid &&
+        request.resource.data.role == resource.data.role
+      );
+    }
+
+    // 2. Vendors and their menu subcollections
+    match /vendors/{vendorId} {
+      allow read: if resource.data.approved == true || isAdmin() ||
+        (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if signedIn() &&
+        request.resource.data.approved == false &&
+        request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isAdmin() || (
+        signedIn() && resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.approved == resource.data.approved &&
+        request.resource.data.ownerUid == resource.data.ownerUid
+      );
+      allow delete: if isAdmin();
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if isAdmin() || (
+          signedIn() &&
+          get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid
+        );
+      }
+    }
+
+    // 3. Orders
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        request.auth.uid == resource.data.studentUid ||
+        request.auth.uid == resource.data.vendorOwnerUid ||
+        isAdmin()
+      );
+      allow create: if signedIn() &&
+        request.resource.data.studentUid == request.auth.uid &&
+        request.resource.data.status == 'Received';
+      allow update: if isAdmin() ||
+        (signedIn() && resource.data.vendorOwnerUid == request.auth.uid) ||
+        (signedIn() && resource.data.studentUid == request.auth.uid &&
+          request.resource.data.status == resource.data.status);
+      allow delete: if signedIn() &&
+        resource.data.studentUid == request.auth.uid &&
+        resource.data.status == 'Received';
+    }
+  }
+}
