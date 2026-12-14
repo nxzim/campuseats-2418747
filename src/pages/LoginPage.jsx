@@ -20,10 +20,11 @@ function LoginPage() {
     setBusy(true)
     try {
       // TODO 3: await login(email, password), then navigate(goTo, { replace: true })
-      await login(auth, email, password)
+      await login(email, password)
         navigate(goTo, { replace: true })
     } catch (err) {
       setError(authErrorMessage(err))
+      console.error('LOGIN ERROR:', err)
     } finally {
       setBusy(false)
     }
