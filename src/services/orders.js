@@ -1,6 +1,10 @@
 import { db } from '../firebase.js'
-import { collection, doc, onSnapshot, query, where, serverTimestamp, writeBatch,updateDoc, deleteDoc } from 'firebase/firestore'
-// Update: change ONE field. The other fields of the order stay as they are.
+import {
+  collection, doc, onSnapshot, query, where, orderBy,
+  writeBatch, updateDoc, deleteDoc, serverTimestamp,
+} from 'firebase/firestore'
+
+export const STATUSES = ['Received', 'Preparing', 'Ready', 'Collected']
 
 export function changePickupTime(orderId, pickupTime) {
   return updateDoc(doc(db, 'orders', orderId), { pickupTime })
@@ -12,8 +16,12 @@ export function cancelOrder(orderId) {
   return deleteDoc(doc(db, 'orders', orderId))
 }
  
+export const updateOrderStatus = (orderId, status) =>
+  updateDoc(doc(db, 'orders', orderId), { status })
+
 // One order per vendor in the cart, all in a single batch.
 export async function placeOrders(user, cart, details) {
+  
   const byVendor = new Map()
   for (const line of cart) {
     const lines = byVendor.get(line.item.vendorId) ?? []
@@ -23,6 +31,7 @@ export async function placeOrders(user, cart, details) {
   for (const [vendorId, lines] of byVendor) {
     const ref = doc(collection(db, 'orders')) // new document, auto id
     batch.set(ref, {
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       studentUid: user.uid,
       studentName: details.name,
       mahallah: details.mahallah,
@@ -56,6 +65,15 @@ export function subscribeToMyOrders(uid, onData, onError) {
       orders.sort((a, b) => (b.createdAt?.toMillis?.() ?? Date.now()) - (a.createdAt?.toMillis?.() ?? Date.now()))
       onData(orders)
     },
+    onError,
+  )
+}
+
+export function subscribeToVendorOrders(ownerUid, onData, onError) {
+  const q = query(collection(db, 'orders'), where('vendorOwnerUid', '==', ownerUid))
+  return onSnapshot(
+    q,
+    (s) => onData(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
     onError,
   )
 }

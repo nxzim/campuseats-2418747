@@ -1,5 +1,5 @@
-import { Link, useParams } from 'react-router'
 import { useVendor } from '../hooks/useVendor.js'
+import { Link, useParams } from 'react-router'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
  
@@ -13,7 +13,12 @@ window.location.reload()} />
   if (!vendor) return <p>Vendor not found. <Link to="/">Back to vendors</Link></p>
  
   // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  const items = menu.map((item) => 
+    ({ 
+      ...item,
+      vendorName: vendor.name,
+      vendorOwnerUid: vendor.ownerUid ?? null
+    }))
  
   return (
     <section>

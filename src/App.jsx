@@ -14,6 +14,7 @@ import SeedPage from './pages/SeedPage.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
 import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 
 function App() {
   return (
@@ -36,6 +37,9 @@ function App() {
 
           <Route element={<RoleRoute roles={['admin']} />}>
             <Route path="admin" element={<AdminPage />} />
+          </Route>
+          <Route element={<RoleRoute roles={['vendor']} />}>
+            <Route path="dashboard" element={<DashboardPage />} />
           </Route>
 
             {import.meta.env.DEV && (
