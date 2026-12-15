@@ -1,5 +1,7 @@
-# CampusEats
+## Web URL
+[https://campuseats-2418747.web.app/](https://campuseats-2418747.web.app/)
 
+# CampusEats
 Campus food ordering web application built with React, Vite, and React Router for BICS 3301 Cross-Platform Software Development.
 
 ## Restaurant & Vendor Data Credits
