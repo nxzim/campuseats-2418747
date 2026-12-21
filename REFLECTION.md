@@ -69,3 +69,51 @@ Traditional websites request a brand-new HTML document from the server on every 
 4. Why is reading parameters from the URL (useParams) better than storing the selected vendor in local component state?
 
 Using URL parameters allows pages to be deep-linked, bookmarked, and shared directly between users. It also restores native browser functionality, allowing users to navigate forward and backward through their browsing history smoothly.
+
+## Week 5 — Firebase Authentication & Personal Feature (Digit 7)
+
+1. What I built: I integrated Firebase Authentication (AuthProvider.jsx, useAuth.js) supporting both email/password and Google sign-in, persistent auth state across page refreshes, and route protection via ProtectedRoute.jsx. I also implemented Digit 7: Order Notes Per Item in CartItem.jsx and CartProvider.jsx.
+
+2. Key challenge & solution: Because useLocalStorage reads its key once on mount, switching between two user accounts (or logging out to a guest session) could leak the previous user's cart and item notes. I solved this by splitting an InnerCartProvider inside CartProvider and passing key={user ? user.uid : 'guest'}. Whenever the signed-in user changes, React cleanly remounts the cart state with the new UID-scoped key (ce-cart-${uid}), while guests see "Log in to add notes" instead of the note textarea.
+
+## Week 6 — Firestore CRUD, Real-Time Orders & Data Model (M2 Prep)
+
+1. How an order flows: A student browses Melati Cafe's menu loaded from vendors/{id}/menu, adds items (with optional per-item notes) to the cart, and submits CheckoutForm. src/services/orders.js writes a new document to the top-level orders/{id} collection stamped with studentUid, vendorId, vendorOwnerUid, status: 'Received', createdAt, and a snapshot of the cart items (including each item's note). Both the student (OrdersPage) and the vendor (VendorOrders) subscribe to real-time updates via Firestore onSnapshot listeners, which unsubscribe automatically in useEffect cleanup functions to prevent memory leaks.
+
+2. Why the data has this shape:
+
+Putting menu as a subcollection under vendors/{id} scopes menu queries cleanly to a single shop and lets security rules check ownership against the parent vendor document.
+
+Keeping orders as a top-level collection lets students query by studentUid and vendors query by vendorOwnerUid without scanning across vendor subcollections.
+
+Snapshotting item name, price, qty, and note inside each order's items array ensures past order receipts never change if a vendor later edits a price or deletes a dish.
+
+## Week 7 — Roles, Vendor Dashboard & Security Rules
+
+1. Who reads and writes what:
+
+users/{uid}: Readable by the owner and admins; users can create their own doc only with role == 'student' and cannot modify their role on update (only admins can change roles).
+
+vendors/{id}: Publicly readable once approved == true (plus readable by its ownerUid and admins); signed-in users can apply to create a vendor with approved == false, owners can edit their own shop without altering approved or ownerUid, and admins control approval/deletion.
+
+vendors/{id}/menu/{itemId}: Publicly readable; writable only by the parent vendor's ownerUid or an admin.
+
+orders/{id}: Readable only by the buyer (studentUid), the shop owner (vendorOwnerUid), or an admin.
+
+2. One rule explained (match /orders/{orderId}):
+
+allow create requires signedIn(), request.resource.data.studentUid == request.auth.uid, and request.resource.data.status == 'Received', preventing users from impersonating another student or faking an already-completed order.
+
+allow update lets admins and the shop's vendorOwnerUid advance the order status, while allowing the student who placed the order to update only if request.resource.data.status == resource.data.status (blocking students from changing their own order status).
+
+allow delete lets a student cancel their own order only while resource.data.status == 'Received'.
+
+## Week 8 — Performance, Testing, Deployment & Reflection 
+
+1. Performance & Testing: I wrapped MenuItemCard in React.memo, stabilised CartProvider handlers with useCallback/useMemo, and code-split route pages with React.lazy and Suspense. I then set up Vitest and React Testing Library with 8 passing tests across validation.test.js, MenuItemCard.test.jsx, and ProtectedRoute.test.jsx.
+
+2. Real bug fixed: MenuItemCard.test.jsx initially failed all 3 tests with Error: useCart must be used within a CartProvider because MenuItemCard calls useCart() directly. Mocking ../hooks/useCart.js with vi.mock isolated the component from Firebase Auth/Context and allowed asserting expect(addToCart).toHaveBeenCalledWith(item).
+
+3. Deployment: Deployed CampusEats to Firebase Hosting at https://campuseats-2418747.web.app/ using npm run deploy. Configuring "rewrites": [{ "source": "**", "destination": "/index.html" }] in firebase.json fixed potential 404 errors on deep links like /orders, ensuring ProtectedRoute redirects unauthenticated visitors to /login.
+
+4. One thing I would change: During mutation testing, temporarily changing the opening time in src/validation.js from '07:00' to '09:00' still passed all 8 tests because my valid test used '12:30' and my invalid test used '23:15'. Next time, I would write explicit boundary tests ('06:59', '07:00', '22:00', '22:01') so edge-case regressions in validation rules are caught immediately.

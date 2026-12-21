@@ -113,3 +113,43 @@ An unclosed JSX fragment (<>) in Header.jsx caused a syntax error when wrapping 
 
   - Tested adding items with and without notes to the cart, placing orders, and verifying live updates in both `/orders` and the Firebase Console (`orders` collection).
   - Kept my existing `CartProvider` function names (`addToCart`) and `CheckoutForm` validation logic intact while integrating the Firestore service calls.
+
+## Week 7 — Roles, Vendor Dashboard & Firestore Security Rules
+
+- AI Tool Used: Google Gemini
+
+- Tasks & Assistance:
+
+Reviewed my firestore.rules structure for users/{uid}, vendors/{vendorId}, vendors/{vendorId}/menu/{itemId}, and orders/{orderId} to ensure students cannot self-promote their role, edit vendor menus, or change an order's status.
+
+Clarified how storing vendorOwnerUid on each order document lets security rules authorise the shop owner directly without extra get() reads.
+
+Used AI to double-check test scenarios for the Firebase Console Rules Playground (allowed vs. denied requests).
+
+- Verification & Changes Made:
+
+Published firestore.rules to my Firebase project (campuseats-2418747) and tested every rule manually in the Rules Playground (confirming allowed vendor/student requests pass and unauthorised menu edits or status changes are denied).
+
+Verified in the running app that signed-in students, vendors, and admins only see and mutate data allowed by their role (RoleRoute, DashboardPage, AdminPage).
+
+## Week 8 — Performance, Vitest Testing, Firebase Hosting & M2 Report
+
+- AI Tool Used: Google Gemini
+
+- Tasks & Assistance:
+
+Reviewed refactoring CheckoutForm.jsx to extract validateCheckout into src/validation.js so it could be unit-tested cleanly.
+
+Troubleshot a failing component test in src/__tests__/MenuItemCard.test.jsx (Error: useCart must be used within a CartProvider), and discussed why mocking useCart with vi.mock isolates MenuItemCard instead of mounting real CartProvider/AuthProvider Firebase contexts.
+
+Clarified the Firebase CLI firebase init hosting prompts (including skipping the optional Firebase Agent Skills setup) and verified the firebase.json SPA rewrite configuration and .gitignore entry for .firebase/.
+
+Assisted with structuring the M2 report template and generating the Mermaid data-model diagram (Figure 2.0).
+
+- Verification & Changes Made:
+
+Ran npm run test:run locally after updating MenuItemCard.test.jsx to confirm all 3 test files (8 tests) pass.
+
+Performed a mutation check by temporarily changing '07:00' to '09:00' in src/validation.js, which revealed that my existing tests didn't cover the morning opening-hour boundary—then restored '07:00'.
+
+Deployed the production build via npm run deploy and manually verified https://campuseats-2418747.web.app/ and the /orders deep link (confirming it loads the SPA and redirects signed-out users to /login instead of returning a 404).
