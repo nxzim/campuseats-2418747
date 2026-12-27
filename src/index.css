@@ -203,3 +203,9 @@ start; }
     padding: 1rem;
   }
 }
+
+/* Lab 9 B3: Install app button styling */
+.install-btn {
+  font-weight: 700;
+  text-decoration: underline;
+}
