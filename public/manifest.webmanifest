@@ -30,6 +30,11 @@
       "name": "My orders",
       "short_name": "Orders",
       "url": "/orders"
+    },
+    {
+      "name": "My cart",
+      "short_name": "Cart",
+      "url": "/cart"
     }
   ]
 }
