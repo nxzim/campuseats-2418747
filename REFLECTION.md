@@ -117,3 +117,21 @@ allow delete lets a student cancel their own order only while resource.data.stat
 3. Deployment: Deployed CampusEats to Firebase Hosting at https://campuseats-2418747.web.app/ using npm run deploy. Configuring "rewrites": [{ "source": "**", "destination": "/index.html" }] in firebase.json fixed potential 404 errors on deep links like /orders, ensuring ProtectedRoute redirects unauthenticated visitors to /login.
 
 4. One thing I would change: During mutation testing, temporarily changing the opening time in src/validation.js from '07:00' to '09:00' still passed all 8 tests because my valid test used '12:30' and my invalid test used '23:15'. Next time, I would write explicit boundary tests ('06:59', '07:00', '22:00', '22:01') so edge-case regressions in validation rules are caught immediately.
+
+## Week 9 Reflection
+
+1. What is the app shell model, and how does it apply to CampusEats?
+
+The app shell model separates the minimal core UI needed to load instantly (HTML, CSS, core JavaScript, manifest, and icons) from dynamic data that can arrive later from the network. In CampusEats, public/sw.js caches the shell and hashed /assets/ files so /, /orders, and /cart open offline, while live menus and orders still load from Firestore until Week 11.
+
+2. What happens during a service worker's lifecycle (register, install, activate, fetch)?
+
+First, register (src/registerSW.js) registers /sw.js in production builds only (import.meta.env.PROD). Next, install runs once per new version and caches the app shell and hashed Vite assets. When ready, activate deletes older cache versions and calls self.clients.claim() to take control of open pages. Finally, fetch intercepts page requests—serving navigation requests network-first (falling back to cached /index.html) and static assets cache-first.
+
+3. Why must the service worker ignore non-GET requests, external origins, and /__/ paths?
+
+Writes (POST/PUT/DELETE) and cross-origin requests to Firebase or Google cannot safely be served from a static asset cache. Ignoring paths starting with /__/ is specifically important on Firebase Hosting because Google sign-in runs under /__/auth/, and caching it would break authentication.
+
+4. Why add Cache-Control: no-cache for /sw.js in firebase.json, and how does my personal feature work with Week 9?
+
+Setting no-cache on /sw.js ensures browsers and phones always check Firebase Hosting for the latest service worker instead of holding onto a stale copy. For my personal feature (Digit 7: Order Notes Per Item), I added a "My cart" manifest shortcut to /cart so installed users can reopen their cart directly and keep their saved item notes (ce-cart-${user.uid} in localStorage).

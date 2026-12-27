@@ -153,3 +153,13 @@ Ran npm run test:run locally after updating MenuItemCard.test.jsx to confirm all
 Performed a mutation check by temporarily changing '07:00' to '09:00' in src/validation.js, which revealed that my existing tests didn't cover the morning opening-hour boundary—then restored '07:00'.
 
 Deployed the production build via npm run deploy and manually verified https://campuseats-2418747.web.app/ and the /orders deep link (confirming it loads the SPA and redirects signed-out users to /login instead of returning a 404).
+
+## Week 9
+
+Tool(s): Google Gemini
+
+What I asked for: I uploaded the Lab 9 sheet, icon how-to, and PWA overview PDFs and asked for a step-by-step guide, separate Git commit messages for B1–B6, and help troubleshooting a fatal: pathspec 'public/icons/' did not match any files error during Step B1.
+
+What I kept, changed or rejected, and why: I kept the manifest, hand-written public/sw.js (including the fixes for the PDF typos: ../hooks/useInstallPrompt.js, .install-btn, and moving return response outside if (response.ok)), src/registerSW.js, useInstallPrompt.js, firebase.json no-cache header, and the Digit 7 "My cart" shortcut. I also asked to split the commits into separate B1–B6 steps instead of one combined commit.
+
+One thing the AI got wrong and how I fixed it: The initial guide grouped Steps B1–B4 into a single commit and assumed the icons/ folder was already inside public/icons/. I split the commits per section, and when Git returned pathspec 'public/icons/' did not match any files, I moved icons/ from the project root into public\icons with Move-Item icons public\icons before re-running the B1 commit.
